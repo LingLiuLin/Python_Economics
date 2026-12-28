@@ -1,0 +1,323 @@
+A1.     不需要,因為在推導這個公式並不需要相互獨立的假設。
+A2-1.   =5^2+9=34
+A2-2.   =3*5+2=17
+A2-3.   =3^2*9=81
+
+#P2-1｜使用 Python 基本語法
+
+returns = [
+    0.02, -0.01, 0.03, 0.015, -0.025,
+    0.01, 0.04, -0.02, 0.005, 0.025
+]
+
+returns_array = np.array(returns)
+
+#樣本數
+N = len(returns)
+print(f"樣本數：{len(returns)}")
+
+#平均報酬率
+Average = sum(returns)/N
+print(f"平均報酬率：{Average:2%}")
+
+#最大報酬率
+Max_return = max(returns)
+print(f"最大報酬率：{Max_return:2%}")
+
+#最小報酬率
+Min_return = min(returns)
+print(f"最小報酬率：{Min_return:2%}")
+
+#正報酬期數
+i = 0
+Positive =0
+for i in range(N):
+    if returns[i]>0:
+        Positive += 1
+print(f"正報酬期數：{Positive}")
+
+#負報酬期數
+i = 0
+Negative =0
+for i in range(N):
+    if returns[i]<0:
+        Negative += 1
+print(f"負報酬期數：{Negative}")
+
+#樣本變異數
+Deviation = 0
+i = 0
+for i in range(N):
+    Deviation += (returns[i] - Average)**2
+
+var =Deviation/(N-1)
+print(f'樣本變異數：{var:2%}')
+
+#P2-2｜使用 NumPy 向量化運算
+
+import numpy as np
+
+returns_array = np.array(returns)
+
+# 樣本數
+n = returns_array.size
+print(f"樣本數：{n}")
+
+# 平均報酬率
+mean_return = np.mean(returns_array)
+print(f"平均報酬率：{mean_return:2%}")
+
+# 最大與最小報酬率
+max_return = np.max(returns_array)
+min_return = np.min(returns_array)
+print(f"最大報酬率：{max_return:2%}\n最小報酬率：{min_return:2%}")
+
+# 正負報酬期數
+positive_count = np.sum(returns_array>0)
+negative_count = np.sum(returns_array<0)
+print(f"正報酬期數：{positive_count}\n負報酬期數：{negative_count}")
+
+
+# 樣本變異數
+sample_variance = np.var(returns_array, ddof=1)
+print(f'樣本變異數：{sample_variance:2%}')
+
+# 樣本標準差1
+sample_std = np.std(returns_array, ddof=1)
+print(f'樣本標準差：{sample_std:2%}')
+
+# 正報酬比例
+positive_ratio = np.mean(returns_array > 0)
+print(f'正報酬比例：{positive_ratio}')
+
+#P2-3｜金融應用挑戰題
+#問題一：累積報酬率
+
+returns_array_percentage = returns_array  + 1
+
+print(f'累積報酬率：{np.prod(returns_array_percentage)-1:2%}')
+
+#問題二：期末資產
+principal = 100000
+print(f'期末資產：{np.prod(returns_array_percentage)*principal}')
+
+#問題三：算術平均與幾何平均
+Arithmetic_Mean = np.mean(returns_array)
+Geometric_Mean = (np.prod(returns_array_percentage)) ** (1/N) - 1
+print(f'算術平均報酬率：{Arithmetic_Mean:2%}')
+print(f'幾何平均報酬率：{Geometric_Mean:2%}')
+1. 0.900000%>0.879146%，故算術平均數較高
+2. 使用幾何平均報酬率
+3. 不能，因為直接計算可知 1.5 * 0.5 = 0.75，不能回到1(即本金)。
+
+Q1. 第三筆到第六筆
+Q2. np.sum(returns_array > 0),即大於0的數做加總
+    np.mean(returns_array > 0),即大於0的數做平均
+Q3. np.var(returns_array, ddof=1) > np.var(returns_array)
+    兩者都和離均差平方和有倍數關係，前者是離均差平方和的1/(n-1)倍，後者是1/n倍
+(中間睡著才會那麼晚回)
+
+import numpy as np
+
+X = np.array([-2, -1, 0, 1, 2], dtype=float)
+Y = np.array([-3, -1, 1, 2, 6], dtype=float)
+
+# 樣本平均數
+x_mean = np.mean(X)
+y_mean = np.mean(Y)
+
+# 離均差
+x_deviation = np.sum((X - x_mean) ** 2)
+y_deviation = np.sum((Y - y_mean) ** 2)
+
+# OLS 斜率分子
+numerator = np.sum((X - x_mean) * (Y - y_mean))/(X.size - 1)
+
+# OLS 斜率分母
+denominator = x_deviation / (X.size - 1)
+
+# 估計斜率
+beta_1 = numerator / denominator
+
+# 估計截距
+beta_0 = y_mean - beta_1 * x_mean
+
+# 輸出結果
+print(f"Intercept = {beta_0:.4f}")
+print(f"Slope = {beta_1:.4f}")
+
+# 預測值
+y_hat = beta_0  + beta_1 * X
+
+# 殘差
+residuals = Y - y_hat
+
+# 殘差平方和
+rss = np.sum(residuals ** 2)
+
+print(f"預測值：{y_hat}")
+print(f"殘差：{residuals}")
+print(f"RSS：{rss:.6f}")
+
+# 性質一：殘差加總
+check_1 = np.sum(residuals)
+
+# 性質二：解釋變數與殘差的內積
+check_2 = np.sum( X * residuals)
+
+# 性質三：預測值與殘差的內積
+check_3 = np.sum( y_hat * residuals)
+
+# 性質四：實際值與殘差的內積
+check_4 = np.sum( Y * residuals)
+
+# 性質五：實際值與預測值的平均數之差
+check_5 = y_mean - np.mean(y_hat)
+
+print(check_1)
+print(check_2)
+print(check_3)
+print(check_4)
+print(check_5)
+
+Q1. 10的-16次方
+Q2. 我印象是兩進制轉成十進制電腦有一些誤差
+Q3. 我剛測好像沒辦法
+
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(8, 5))
+
+plt.scatter(
+    X,
+    Y,
+    color="steelblue",
+    s=70,
+    label="Observed Returns"
+)
+
+plt.vlines(
+    x = X,
+    ymin = Y,
+    ymax = y_hat,
+    color="gray",
+    linestyles="dashed"
+)
+
+plt.plot(
+    X,
+    y_hat,
+    color="red",
+    linewidth=2,
+    label=f"OLS: Y = {beta_0} + {beta_1}X"
+)
+
+plt.xlabel("Market Return (%)")
+plt.ylabel("Stock Return (%)")
+plt.title("Simple Linear Regression")
+plt.legend()
+plt.grid(True, alpha=0.3)
+
+plt.show()
+
+Q1. 不能，應該進行自由度校正，改為beta_1 = np.cov(X, Y,ddof=1)[0, 1] / np.var(X,ddof=1)
+Q2. 因為浮點數精度的問題，前者執行會出現np.False
+    而後者使用isclose來解決，使得執行會出現np.True
+Q3. 1.第四筆
+    2.負
+    3.高估
+    4.下方
+
+| 程式 | 功能 |
+|---|---|
+| `sm.OLS()` | 建立模型物件 |
+| `model.fit()` | 根據資料估計模型 |
+| `results` | 儲存估計結果的物件 |
+| `results.params` | 取得迴歸係數 |
+| `results.summary()` | 產生統計摘要報表 |
+
+# 驗證截距
+check_intercept = np.isclose(
+    beta_0, 1.0000, atol = 10e-10
+)
+print(check_intercept)
+
+# 驗證斜率
+check_slope = np.isclose(
+    beta_1, 2.1000, atol = 10e-10
+)
+print(check_slope)
+
+# 驗證預測值
+Y_sm = results.fittedvalues
+check_predictions = np.allclose(
+    y_hat, Y_sm, atol = 10e-10
+)
+
+# 驗證殘差
+residuals_sm = results.resid
+check_residuals = np.allclose(
+    residuals, residuals_sm , atol = 10e-10
+)
+print(check_residuals)
+
+# 驗證 RSS
+rss_sm = results.ssr
+check_rss = np.isclose(
+    rss,rss_sm , atol = 10e-10
+)
+print(check_rss)
+
+# 自行計算 R-squared
+tss = np.sum((Y - y_mean) ** 2)
+r_squared = 1-(rss/tss)
+print(r_squared)
+
+# 驗證 R-squared
+check_r_squared = np.isclose(
+    r_squared, 0.959,atol = 10e-4
+)
+print(check_r_squared)
+
+Q1.No. Observations是觀察數量，也就是n
+Q2.Df Residuals是3，因為被截距和斜率鎖死，n-2=3，所以殘差自由度僅剩3
+Q3. const表示bete_0
+    x1表示beta_1
+Q4. 1.  因為是no_constant表無截距，故bete_0
+    2.  沒有，依舊是2.1(正常應該會改變)
+    3.  有，變成6.9
+    4.  否，是5
+Q5.應該是某種數學上的必然關係，之前有教過，相關係數的次方是判定係數
+
+| SQLite 型態 | 中文 | Python 常見對應 |
+|---|---|---|
+| INTEGER | 整數 | `int` |
+| REAL | 浮點數 | `float` |
+| TEXT | 文字 | `str` |
+| BLOB | 二進位資料 | `bytes` |
+| NULL | 缺失值 | `None` |
+
+| 語法 | 意義 |
+|---|---|
+| `PRIMARY KEY` | 主鍵 |
+| `NOT NULL` | 不允許缺失值 |
+| `UNIQUE` | 限制數值重複 |
+| `CHECK` | 限制資料必須符合指定條件 |
+| `FOREIGN KEY` | 外鍵 |
+
+| 語法 | 功能 |
+|---|---|
+| `execute()` | 執行一個 SQL 指令 |
+| `executemany()` | 對多筆參數重複執行 SQL 指令 |
+| `INSERT INTO` | 指定寫入的資料表 |
+| `VALUES` | 指定要寫入的資料 |
+| `?` | 參數預留位置 |
+| `commit()` | 提交目前的交易 |
+
+| SQL | Python／NumPy | 功能 |
+|---|---|---|
+| `COUNT()` | `len()`、`.size` | 計算筆數 |
+| `SUM()` | `np.sum()` | 加總 |
+| `AVG()` | `np.mean()` | 平均數 |
+| `MAX()` | `np.max()` | 最大值 |
+| `MIN()` | `np.min()` | 最小值 |
